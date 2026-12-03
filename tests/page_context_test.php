@@ -70,4 +70,42 @@ final class page_context_test extends \advanced_testcase {
 
         $this->assertSame($expected, page_context::sanitize_pageurl($pageurl, $courseid));
     }
+
+    /**
+     * A module page on the front page resolves no module type, while a course module page does.
+     *
+     * @covers \block_dixeo_tutor::resolve_modname_for_module_page
+     */
+    public function test_resolve_modname_for_module_page_ignores_front_page_modules(): void {
+        global $CFG, $SITE;
+
+        require_once($CFG->dirroot . '/blocks/moodleblock.class.php');
+        require_once($CFG->dirroot . '/blocks/dixeo_tutor/block_dixeo_tutor.php');
+        $this->resetAfterTest();
+
+        $frontpagemodule = $this->getDataGenerator()->create_module('page', ['course' => $SITE->id]);
+        $this->assertSame('page', get_fast_modinfo($SITE)->get_cm($frontpagemodule->cmid)->modname);
+        $this->assertNull(\block_dixeo_tutor::resolve_modname_for_module_page($this->module_page($SITE, $frontpagemodule->cmid)));
+
+        $course = $this->getDataGenerator()->create_course();
+        $coursemodule = $this->getDataGenerator()->create_module('page', ['course' => $course->id]);
+        $this->assertSame(
+            'page',
+            \block_dixeo_tutor::resolve_modname_for_module_page($this->module_page($course, $coursemodule->cmid))
+        );
+    }
+
+    /**
+     * A module page whose course module is not set, so the module type comes from the course.
+     *
+     * @param \stdClass $course Course of the module.
+     * @param int $cmid Course module id.
+     * @return \moodle_page
+     */
+    private function module_page(\stdClass $course, int $cmid): \moodle_page {
+        $page = new \moodle_page();
+        $page->set_context(\context_module::instance($cmid));
+        $page->set_course($course);
+        return $page;
+    }
 }

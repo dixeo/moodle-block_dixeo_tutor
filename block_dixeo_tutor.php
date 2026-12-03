@@ -107,7 +107,7 @@ class block_dixeo_tutor extends block_base {
         if (!empty($page->cm) && (int) $page->cm->id === $cmid) {
             return $page->cm->modname;
         }
-        if (empty($page->course->id) || (int) $page->course->id === SITEID) {
+        if (empty($page->course->id) || (int) $page->course->id === (int) SITEID) {
             return null;
         }
         try {
