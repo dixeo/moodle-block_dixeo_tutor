@@ -35,6 +35,7 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use local_dixeo\api\exception\api_exception;
+use local_dixeo\exception\job_quota_exceeded_exception;
 use local_dixeo\dto\tutor_message;
 
 /**
@@ -107,6 +108,8 @@ class start_guide_session extends external_api {
                 page_context::sanitize_pageurl($params['pageurl'] ?? '', (int) $params['courseid']),
                 $sanitizedcmid
             );
+        } catch (job_quota_exceeded_exception $e) {
+            return client_response::quota_exceeded();
         } catch (api_exception $e) {
             return client_response::send_message_error($e);
         }

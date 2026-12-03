@@ -33,6 +33,7 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use local_dixeo\api\exception\api_exception;
+use local_dixeo\exception\job_quota_exceeded_exception;
 use local_dixeo\external\service_factory;
 
 /**
@@ -124,6 +125,8 @@ class submit_practice_quiz extends external_api {
                 job_ownership::register((int) $USER->id, (int) $params['courseid'], (string) $payload['jobid']);
             }
             return client_response::sanitize_send_message($payload);
+        } catch (job_quota_exceeded_exception $e) {
+            return client_response::quota_exceeded();
         } catch (api_exception $e) {
             return client_response::job_submit_error($e);
         }

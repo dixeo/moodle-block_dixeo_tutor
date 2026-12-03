@@ -33,6 +33,7 @@ use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
+use local_dixeo\exception\job_quota_exceeded_exception;
 
 /**
  * Web service for custom lesson context submission.
@@ -83,15 +84,19 @@ class submit_teach_lesson_context extends external_api {
         tutor_mode_policy::require_teach_mode(tutor_mode_policy::is_quiz_runtime_available(), (int) $params['courseid']);
 
         $service = new teach_lesson_context_service();
-        $result = $service->submit_lesson(
-            (int) $params['courseid'],
-            (int) $USER->id,
-            [
-                'title' => $params['title'],
-                'introhtml' => $params['introhtml'],
-                'contenthtml' => $params['contenthtml'],
-            ]
-        );
+        try {
+            $result = $service->submit_lesson(
+                (int) $params['courseid'],
+                (int) $USER->id,
+                [
+                    'title' => $params['title'],
+                    'introhtml' => $params['introhtml'],
+                    'contenthtml' => $params['contenthtml'],
+                ]
+            );
+        } catch (job_quota_exceeded_exception $e) {
+            return ['success' => false, 'jobid' => ''];
+        }
 
         if ($result === null) {
             return ['success' => false, 'jobid' => ''];

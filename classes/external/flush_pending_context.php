@@ -34,6 +34,7 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use local_dixeo\api\exception\api_exception;
+use local_dixeo\exception\job_quota_exceeded_exception;
 
 /**
  * Flush pending proactive context for the current user in a course.
@@ -83,6 +84,10 @@ class flush_pending_context extends external_api {
         $service = new tutor_proactive_context_service();
         try {
             $result = $service->flush($USER->id, $params['courseid'], $pagecontext, $sanitizedcmid);
+        } catch (job_quota_exceeded_exception $e) {
+            $error = client_response::quota_exceeded();
+            $error['flushed'] = false;
+            return $error;
         } catch (api_exception $e) {
             $error = client_response::send_message_error($e);
             $error['flushed'] = false;

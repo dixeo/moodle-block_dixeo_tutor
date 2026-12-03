@@ -66,6 +66,7 @@ $string['error_job_access'] = 'No se pudo obtener el estado del trabajo.';
 $string['error_mode_not_available'] = 'El modo de tutor seleccionado no está disponible.';
 $string['error_network'] = 'Ocurrió un error de red. Por favor, verifique su conexión e inténtelo de nuevo.';
 $string['error_timeout'] = 'La solicitud ha expirado. Por favor, verifique su conexión e inténtelo de nuevo.';
+$string['error_toomanyrequests'] = 'Ha enviado muchas solicitudes al tutor en este curso recientemente. Inténtelo de nuevo más tarde.';
 $string['errorsendmessage'] = 'Lo sentimos, hubo un error al enviar su mensaje. Por favor, inténtelo de nuevo.';
 $string['eventconversationdeleted'] = 'Conversación del tutor Dixeo eliminada';
 $string['eventconversationdeleteddesc'] = 'El usuario con id \'{$a->userid}\' eliminó su conversación del tutor en el curso \'{$a->courseid}\' (deleted={$a->deleted}).';

@@ -77,6 +77,25 @@ class client_response {
     }
 
     /**
+     * Send-message shaped refusal for a learner who used up their tutor requests in the course.
+     *
+     * The code stays 'quota_exceeded' (it does not go through sanitize_send_message(), which
+     * would rewrite it), so the browser can tell a rate refusal from a provider failure.
+     *
+     * @return array
+     */
+    public static function quota_exceeded(): array {
+        return [
+            'completed' => false,
+            'jobid' => '',
+            'status' => 'failed',
+            'progress' => 0,
+            'errormessage' => get_string('error_toomanyrequests', 'block_dixeo_tutor'),
+            'errorcode' => 'quota_exceeded',
+        ];
+    }
+
+    /**
      * Shape a job status for the browser.
      *
      * A known API error code keeps its translated local_dixeo message; any other failure shows the

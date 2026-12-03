@@ -44,6 +44,26 @@ final class client_response_test extends \advanced_testcase {
     }
 
     /**
+     * A quota refusal has the send-message shape and keeps its own code and string.
+     */
+    public function test_quota_exceeded_keeps_its_code(): void {
+        set_debugging(DEBUG_NONE);
+        $response = client_response::quota_exceeded();
+
+        $this->assertSame([
+            'completed' => false,
+            'jobid' => '',
+            'status' => 'failed',
+            'progress' => 0,
+            'errormessage' => get_string('error_toomanyrequests', 'block_dixeo_tutor'),
+            'errorcode' => 'quota_exceeded',
+        ], $response);
+        $this->assertSame(array_keys(client_response::send_message_error(
+            api_exception::from_response(['type' => 'internal_diagnostics'], 500)
+        )), array_keys($response));
+    }
+
+    /**
      * An unknown API failure shows the tutor's generic error everywhere.
      */
     public function test_unknown_failure_uses_the_tutor_string(): void {

@@ -38,6 +38,7 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use local_dixeo\api\exception\api_exception;
+use local_dixeo\exception\job_quota_exceeded_exception;
 use local_dixeo\dto\tutor_message;
 use local_dixeo\external\service_factory;
 
@@ -157,6 +158,8 @@ class send_message extends external_api {
             }
 
             return client_response::sanitize_send_message($payload);
+        } catch (job_quota_exceeded_exception $e) {
+            return client_response::quota_exceeded();
         } catch (api_exception $e) {
             return client_response::send_message_error($e);
         }

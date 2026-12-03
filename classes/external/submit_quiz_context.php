@@ -33,6 +33,7 @@ use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
+use local_dixeo\exception\job_quota_exceeded_exception;
 
 /**
  * Web service for practice quiz review submission.
@@ -95,18 +96,22 @@ class submit_quiz_context extends external_api {
         tutor_mode_policy::require_quiz_mode(tutor_mode_policy::is_quiz_runtime_available(), (int) $params['courseid']);
 
         $service = new practice_quiz_context_service();
-        $result = $service->submit_review(
-            (int) $params['courseid'],
-            (int) $USER->id,
-            [
-                'title' => $params['title'],
-                'total' => $params['total'],
-                'questionsjson' => $params['questionsjson'],
-                'bestattemptjson' => $params['bestattemptjson'],
-                'exitscore' => $params['exitscore'],
-                'introhtml' => $params['introhtml'],
-            ]
-        );
+        try {
+            $result = $service->submit_review(
+                (int) $params['courseid'],
+                (int) $USER->id,
+                [
+                    'title' => $params['title'],
+                    'total' => $params['total'],
+                    'questionsjson' => $params['questionsjson'],
+                    'bestattemptjson' => $params['bestattemptjson'],
+                    'exitscore' => $params['exitscore'],
+                    'introhtml' => $params['introhtml'],
+                ]
+            );
+        } catch (job_quota_exceeded_exception $e) {
+            return ['success' => false, 'jobid' => ''];
+        }
 
         if ($result === null) {
             return ['success' => false, 'jobid' => ''];
