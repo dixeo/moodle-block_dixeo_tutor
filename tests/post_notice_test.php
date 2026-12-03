@@ -31,6 +31,7 @@ use local_dixeo\dto\tutor_message;
 use local_dixeo\external\service_factory;
 use local_dixeo\service\consent_service;
 use local_dixeo\service\tutor_service;
+use block_dixeo_tutor\tests\deploys_tutor;
 
 /**
  * Quiz and completion notices stored in the tutor conversation.
@@ -38,6 +39,8 @@ use local_dixeo\service\tutor_service;
  * @covers \block_dixeo_tutor\task\post_notice
  */
 final class post_notice_test extends \advanced_testcase {
+    use deploys_tutor;
+
     public function setUp(): void {
         parent::setUp();
         $this->resetAfterTest(true);
@@ -62,6 +65,7 @@ final class post_notice_test extends \advanced_testcase {
 
     public function test_stores_the_notice_as_a_tutor_message_with_its_event(): void {
         $course = $this->getDataGenerator()->create_course(['shortname' => 'BIO101']);
+        $this->deploy_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student', ['firstname' => 'Cleo']);
         (new consent_service())->accept((int) $user->id);
         $event = ['type' => 'course_completed', 'time' => 1];
@@ -93,6 +97,7 @@ final class post_notice_test extends \advanced_testcase {
 
     public function test_stores_the_text_already_shown_as_is(): void {
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
         (new consent_service())->accept((int) $user->id);
         $event = ['type' => 'return_visit', 'time' => 1];
@@ -117,6 +122,7 @@ final class post_notice_test extends \advanced_testcase {
 
     public function test_skips_a_deleted_learner(): void {
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
         post_notice::queue((int) $user->id, (int) $course->id, ['type' => 'course_completed', 'time' => 1]);
         delete_user($user);

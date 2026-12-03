@@ -32,7 +32,8 @@ use local_dixeo\service\job_service;
 use local_dixeo\service\tutor_service;
 
 /**
- * The job owner cancels and reads status while Dixeo or the tutor is off, or without the terms.
+ * The job owner cancels and reads status while Dixeo or the tutor is off, without the terms, or
+ * in a course without a tutor block.
  *
  * @package    block_dixeo_tutor
  * @copyright  2026 Edunao SAS (contact@edunao.com)
@@ -79,6 +80,7 @@ final class stop_status_while_off_test extends \advanced_testcase {
             'dixeo off for the course' => ['local_dixeo', 'enabled', '0', true],
             'tutor off for the course' => ['block_dixeo_tutor', 'tutor_enabled', '0', true],
             'terms not accepted' => [null, null, null, false],
+            'no tutor block in the course' => [null, null, null, true],
         ];
     }
 

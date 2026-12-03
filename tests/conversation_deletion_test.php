@@ -32,6 +32,7 @@ use block_dixeo_tutor\task\post_notice;
 use local_dixeo\external\service_factory;
 use local_dixeo\service\consent_service;
 use local_dixeo\service\tutor_service;
+use block_dixeo_tutor\tests\deploys_tutor;
 
 /**
  * Queued Guide me prompts and notices do not survive a conversation deletion.
@@ -42,6 +43,8 @@ use local_dixeo\service\tutor_service;
  * @covers \block_dixeo_tutor\task\post_notice
  */
 final class conversation_deletion_test extends \advanced_testcase {
+    use deploys_tutor;
+
     protected function setUp(): void {
         parent::setUp();
         $this->resetAfterTest();
@@ -60,6 +63,7 @@ final class conversation_deletion_test extends \advanced_testcase {
      */
     private function course_and_student(): array {
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
         (new consent_service())->accept((int) $student->id);
         $this->setUser($student);

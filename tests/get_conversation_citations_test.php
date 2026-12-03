@@ -30,6 +30,7 @@ use block_dixeo_tutor\external\get_conversation;
 use core_external\external_api;
 use local_dixeo\external\service_factory;
 use local_dixeo\service\tutor_service;
+use block_dixeo_tutor\tests\deploys_tutor;
 
 /**
  * Citation placeholders reach the UI as chips, never as raw text.
@@ -38,6 +39,8 @@ use local_dixeo\service\tutor_service;
  * @covers \block_dixeo_tutor\service\tutor_message_format_service
  */
 final class get_conversation_citations_test extends \advanced_testcase {
+    use deploys_tutor;
+
     protected function tearDown(): void {
         service_factory::reset();
         parent::tearDown();
@@ -47,6 +50,7 @@ final class get_conversation_citations_test extends \advanced_testcase {
         $this->resetAfterTest();
 
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
         (new \local_dixeo\service\consent_service())->accept((int) $student->id);
         $this->setUser($student);

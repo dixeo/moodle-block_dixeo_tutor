@@ -34,6 +34,7 @@ use local_dixeo\dto\tutor_message;
 use local_dixeo\external\service_factory;
 use local_dixeo\service\consent_service;
 use local_dixeo\service\tutor_service;
+use block_dixeo_tutor\tests\deploys_tutor;
 
 /**
  * Tests for proactive context service.
@@ -41,6 +42,8 @@ use local_dixeo\service\tutor_service;
  * @covers \block_dixeo_tutor\service\tutor_proactive_context_service
  */
 final class tutor_proactive_context_service_test extends \advanced_testcase {
+    use deploys_tutor;
+
     /** @var tutor_proactive_context_service */
     private tutor_proactive_context_service $service;
 
@@ -119,6 +122,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
         require_once($CFG->dirroot . '/course/lib.php');
 
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
         $this->setUser($user);
 
@@ -131,6 +135,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
         global $DB;
 
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
 
         $now = time();
@@ -177,6 +182,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
         global $DB;
 
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
         $notice = ['type' => 'course_completed', 'time' => time()];
         $DB->insert_record(tutor_proactive_context_service::TABLE, (object) [
@@ -202,6 +208,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
         require_once($CFG->dirroot . '/mod/quiz/lib.php');
 
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $this->enable_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
         (new consent_service())->accept((int) $user->id);
@@ -244,6 +251,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
 
     public function test_queue_guide_started_appends_once(): void {
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
 
         $this->service->queue_guide_started((int) $user->id, (int) $course->id, 'Help with algebra');
@@ -257,6 +265,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
 
     public function test_flush_guide_started_submits_in_guide_mode(): void {
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
         $this->setUser($user);
 
@@ -295,6 +304,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
         require_once($CFG->dirroot . '/mod/assign/lib.php');
 
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $this->enable_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
         $assign = $this->getDataGenerator()->create_module('assign', ['course' => $course->id]);
@@ -344,6 +354,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
 
     public function test_course_completed_queues_a_notice_task(): void {
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $this->enable_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
         (new consent_service())->accept((int) $user->id);
@@ -357,6 +368,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
 
     public function test_no_notice_when_the_tutor_is_off_in_the_course(): void {
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $this->enable_tutor($course);
         service_factory::get_settings_config()->set(
             'block_dixeo_tutor',
@@ -374,6 +386,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
     public function test_no_notice_without_an_api_key(): void {
         set_config('api_key', '', 'local_dixeo');
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $this->enable_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
 

@@ -36,6 +36,7 @@ use local_dixeo\dto\operation_result;
 use local_dixeo\external\service_factory;
 use local_dixeo\service\job_service;
 use local_dixeo\service\tutor_service;
+use block_dixeo_tutor\tests\deploys_tutor;
 
 /**
  * Sensitive tutor actions must emit audit events without message content in other.
@@ -49,6 +50,8 @@ use local_dixeo\service\tutor_service;
  * @covers \block_dixeo_tutor\job_status_audit
  */
 final class tutor_events_test extends \advanced_testcase {
+    use deploys_tutor;
+
     /** @var string Valid UUID for mocked tutor jobs. */
     private const JOB_ID = '5f38d9aa-f40c-4992-9727-982f050ff9fd';
 
@@ -81,6 +84,7 @@ final class tutor_events_test extends \advanced_testcase {
      */
     private function create_course_and_student(): array {
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
         (new \local_dixeo\service\consent_service())->accept((int) $user->id);
         $this->setUser($user);

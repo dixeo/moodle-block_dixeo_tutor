@@ -29,6 +29,7 @@ use block_dixeo_tutor\service\tutor_mode_policy;
 use local_dixeo\external\service_factory;
 use local_dixeo\service\consent_service;
 use local_dixeo\service\practice_quiz_service;
+use block_dixeo_tutor\tests\deploys_tutor;
 
 /**
  * Generated questions are bounded and cleaned once by local_dixeo, then passed through as they are.
@@ -36,6 +37,8 @@ use local_dixeo\service\practice_quiz_service;
  * @covers \block_dixeo_tutor\external\finalize_practice_quiz
  */
 final class practice_quiz_generated_html_test extends \advanced_testcase {
+    use deploys_tutor;
+
     /** @var string Valid UUID for mocked jobs. */
     private const JOB_ID = '5f38d9aa-f40c-4992-9727-982f050ff9fd';
 
@@ -77,6 +80,7 @@ final class practice_quiz_generated_html_test extends \advanced_testcase {
         }
 
         $course = $this->getDataGenerator()->create_course();
+        $this->deploy_tutor($course);
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
         (new consent_service())->accept((int) $student->id);
 
