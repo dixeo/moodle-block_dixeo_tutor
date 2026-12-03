@@ -111,6 +111,36 @@ final class enabled_gate_test extends \advanced_testcase {
     }
 
     /**
+     * A learner who never accepted the terms is greeted only while the consent switch is off.
+     */
+    public function test_greeting_follows_the_consent_switch(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('local_dixeo');
+        $course = $this->getDataGenerator()->create_course();
+        $off = $this->getDataGenerator()->create_and_enrol($course, 'student', ['firstname' => 'Alice']);
+        $on = $this->getDataGenerator()->create_and_enrol($course, 'student', ['firstname' => 'Bruno']);
+        $block = $this->load_block($course);
+        $preference = \block_dixeo_tutor\service\tutor_notice_service::PREF_LAST_GREETING_PREFIX . $course->id;
+
+        $generator->set_consent_enabled(true);
+        $this->setUser($on);
+        $this->assertFalse($DB->record_exists('local_dixeo_consent', ['userid' => $on->id]));
+        $block->content = null;
+        $this->assertNotSame('', $block->get_content()->text);
+        $this->assertNull(get_user_preferences($preference, null, (int) $on->id));
+
+        $generator->set_consent_enabled(false);
+        $this->setUser($off);
+        $this->assertFalse($DB->record_exists('local_dixeo_consent', ['userid' => $off->id]));
+        $block->content = null;
+        $this->assertNotSame('', $block->get_content()->text);
+        $this->assertNotNull(get_user_preferences($preference, null, (int) $off->id));
+    }
+
+    /**
      * Block text while the current user is editing the page.
      *
      * @param \block_base $block

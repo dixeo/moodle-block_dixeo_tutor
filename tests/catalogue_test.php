@@ -19,7 +19,7 @@ namespace block_dixeo_tutor;
 use local_dixeo\settings\catalogue;
 
 /**
- * The tutor switch is a catalogue setting shown on the course edit form.
+ * The tutor switch is a course catalogue setting, changed in the Dixeo settings modal.
  *
  * @package    block_dixeo_tutor
  * @copyright  2026 Edunao SAS (contact@edunao.com)
@@ -27,11 +27,22 @@ use local_dixeo\settings\catalogue;
  * @covers     ::block_dixeo_tutor_dixeo_settings
  */
 final class catalogue_test extends \advanced_testcase {
-    public function test_the_tutor_switch_is_shown_on_the_course_form(): void {
-        $definition = catalogue::load()['tutor_enabled'];
+    public function test_the_tutor_switch_is_a_retained_course_setting(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/blocks/dixeo_tutor/lib.php');
 
+        $definition = catalogue::load()['tutor_enabled'];
         $this->assertSame('block_dixeo_tutor', $definition->get_component());
-        $this->assertTrue($definition->shows_on_course_form());
+        $this->assertSame('bool', $definition->get_type());
+        $this->assertSame(['course'], $definition->get_levels());
+        $this->assertTrue($definition->retains_value());
+
+        $rows = array_filter(
+            block_dixeo_tutor_dixeo_settings(),
+            static fn(array $row): bool => $row['key'] === 'tutor_enabled'
+        );
+        $this->assertCount(1, $rows);
+        $this->assertArrayNotHasKey('courseform', reset($rows));
     }
 
     public function test_no_admin_setting_string_remains(): void {

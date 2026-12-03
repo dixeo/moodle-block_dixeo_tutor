@@ -57,6 +57,7 @@ final class tutor_access_test extends \advanced_testcase {
     protected function setUp(): void {
         parent::setUp();
         $this->resetAfterTest();
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->set_consent_enabled(true);
         set_config('api_key', 'phpunit-api-key', 'local_dixeo');
     }
 
@@ -271,6 +272,24 @@ final class tutor_access_test extends \advanced_testcase {
         $this->setUser($student);
         $this->assert_refused(fn() => send_message::execute((int) $course->id, 'Hello'), 'consentrequired');
         $this->assert_refused(fn() => start_guide_session::execute((int) $course->id, 'Help me'), 'consentrequired');
+    }
+
+    public function test_a_learner_without_terms_is_not_refused_when_the_consent_switch_is_off(): void {
+        global $DB;
+
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->set_consent_enabled(false);
+        $course = $this->getDataGenerator()->create_course();
+        $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $this->assertFalse($DB->record_exists(consent_service::TABLE, ['userid' => $student->id]));
+        $context = \context_course::instance((int) $course->id);
+
+        $this->setUser($student);
+        tutor_access::require_usable($context, (int) $student->id);
+        $this->assertTrue(tutor_access::may_send_for((int) $student->id, (int) $course->id));
+
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->set_consent_enabled(true);
+        $this->assertFalse(tutor_access::may_send_for((int) $student->id, (int) $course->id));
+        $this->assert_refused(fn() => tutor_access::require_usable($context, (int) $student->id), 'consentrequired');
     }
 
     public function test_quiz_grade_of_a_learner_without_terms_queues_no_notice(): void {
