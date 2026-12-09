@@ -241,6 +241,7 @@ class block_dixeo_tutor extends block_base {
             'courseid' => $courseid,
             'contextid' => $coursecontext->id,
             'canupdate' => $canconfigure,
+            'showpreferences' => \local_dixeo\service\user_preference_service::offers_rows((int) $USER->id),
             'canmanagesync' => has_capability('local/dixeo:syncfiles', $coursecontext) ? '1' : '0',
             'coursename' => format_string($this->page->course->fullname, true, ['context' => $coursecontext]),
             'currentcmid' => $currentcmid,

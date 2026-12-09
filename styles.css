@@ -2376,3 +2376,46 @@ body:has(#dixeo-tutor-popup-container).jsenabled .btn-footer-popover {
         max-height: 61vh;
     }
 }
+
+/* Tutor menu (the button in the header). */
+.dixeo-tutor-menu__list {
+    min-width: 236px;
+    padding: 6px 0;
+    border: 1px solid #d5d9df;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+}
+
+.dixeo-tutor-menu__list .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    font-size: 13.5px;
+    color: #1b1f24;
+    white-space: nowrap;
+}
+
+.dixeo-tutor-menu__icon {
+    flex: none;
+    color: #59616b;
+}
+
+.dixeo-tutor-menu__list .dixeo-tutor-menu__danger,
+.dixeo-tutor-menu__list .dixeo-tutor-menu__danger .dixeo-tutor-menu__icon {
+    color: #c23b3b;
+}
+
+.dixeo-tutor-menu__list .dropdown-item:hover,
+.dixeo-tutor-menu__list .dropdown-item:focus,
+.dixeo-tutor-menu__list .dropdown-item:active,
+.dixeo-tutor-menu__list .dropdown-item:hover .dixeo-tutor-menu__icon,
+.dixeo-tutor-menu__list .dropdown-item:focus .dixeo-tutor-menu__icon,
+.dixeo-tutor-menu__list .dropdown-item:active .dixeo-tutor-menu__icon {
+    color: #fff;
+}
+
+.dixeo-tutor-menu__list .dropdown-divider {
+    margin: 4px 0;
+    border-top-color: #eef0f3;
+}

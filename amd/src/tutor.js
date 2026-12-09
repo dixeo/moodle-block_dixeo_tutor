@@ -314,6 +314,47 @@ define([
                 });
             }
 
+            // Tutor menu: Preferences opens the learner's Dixeo preferences dialog.
+            const menuPreferences = document.querySelector('#dixeo-tutor [data-action="block_dixeo_tutor-preferences"]');
+            if (menuPreferences) {
+                menuPreferences.addEventListener('click', function() {
+                    require(['local_dixeo/dixeo_preferences'], function(DixeoPreferences) {
+                        DixeoPreferences.open();
+                    });
+                });
+            }
+
+            // Tutor menu: Delete this conversation asks first, then the chat starts over with the greeting.
+            const menuDelete = document.querySelector('#dixeo-tutor [data-action="block_dixeo_tutor-delete-conversation"]');
+            if (menuDelete) {
+                menuDelete.addEventListener('click', function() {
+                    require(['core/str', 'local_dixeo/dialog', 'local_dixeo/network'], function(Str, Dialog, Network) {
+                        const connection = Network.forComponent({
+                            component: 'block_dixeo_tutor',
+                            connectionKey: 'error_network',
+                            unexpectedKey: 'deleteconversationfailed',
+                        });
+                        const deleteConversation = function() {
+                            return new ChatAPI().deleteConversation(Number(courseid)).then(function() {
+                                window.dispatchEvent(new CustomEvent('dixeo-tutor-conversation-deleted', {
+                                    detail: {courseid: Number(courseid)},
+                                }));
+                                return null;
+                            });
+                        };
+                        Str.get_strings([
+                            {key: 'deleteconversation_menu', component: 'block_dixeo_tutor'},
+                            {key: 'deleteconversation_menu_confirm', component: 'block_dixeo_tutor'},
+                            {key: 'deleteconversation_menu_yes', component: 'block_dixeo_tutor'},
+                        ]).then(function(strings) {
+                            return Dialog.confirm({title: strings[0], body: strings[1], yes: strings[2], danger: true});
+                        }).then(function(confirmed) {
+                            return confirmed ? deleteConversation() : null;
+                        }).catch(connection.exception);
+                    });
+                });
+            }
+
             // Deleting the conversation also forgets the Quiz, Teach and Guide me sessions kept
             // in this browser, so no lesson content or Guide me summary outlives the conversation.
             window.addEventListener('dixeo-tutor-conversation-deleted', function(event) {
