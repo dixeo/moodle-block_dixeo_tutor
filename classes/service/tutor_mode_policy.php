@@ -99,18 +99,16 @@ class tutor_mode_policy {
     }
 
     /**
-     * Read optional modes enabled for a course, or the Dixeo value when no course is given.
+     * Read optional modes enabled for a course, or the default for new courses when no course is given.
      *
-     * @param int $courseid Course whose override applies. Zero reads the Dixeo value.
+     * @param int $courseid Course whose own value applies. Zero reads the default for new courses.
      * @return string[]
      */
     public static function get_configured_optional_modes(int $courseid = 0): array {
-        $context = $courseid > SITEID
-            ? \context_course::instance($courseid)
-            : \context_system::instance();
-        $raw = \local_dixeo\external\service_factory::get_settings_config()
-            ->get('block_dixeo_tutor', self::CONFIG_ENABLED_MODES, $context)
-            ->get_value();
+        $config = \local_dixeo\external\service_factory::get_settings_config();
+        $raw = $courseid > SITEID
+            ? $config->get('block_dixeo_tutor', self::CONFIG_ENABLED_MODES, \context_course::instance($courseid))->get_value()
+            : $config->get('block_dixeo_tutor', 'enabledmodes_default', \context_system::instance())->get_value();
         if ($raw === null) {
             return self::default_optional_modes();
         }

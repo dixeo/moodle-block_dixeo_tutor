@@ -149,5 +149,39 @@ function xmldb_block_dixeo_tutor_upgrade($oldversion) {
         upgrade_block_savepoint(true, 2026110300, 'dixeo_tutor');
     }
 
+    if ($oldversion < 2026120900) {
+        // Tutor modes are now copied into each course at creation. Courses that followed the site
+        // value keep it as their own, and the site value becomes the default for new courses.
+        $old = get_config('block_dixeo_tutor', 'enabledmodes');
+        $site = $old === false ? 'guide,quiz,teach' : (string) $old;
+        if ($old !== false && get_config('block_dixeo_tutor', 'enabledmodes_default') === false) {
+            set_config('enabledmodes_default', $site, 'block_dixeo_tutor');
+        }
+        unset_config('enabledmodes', 'block_dixeo_tutor');
+
+        if ($DB->get_manager()->table_exists('local_dixeo_setting')) {
+            $sql = "SELECT ctx.id
+                      FROM {context} ctx
+                      JOIN {course} c ON c.id = ctx.instanceid
+                 LEFT JOIN {local_dixeo_setting} s
+                        ON s.contextid = ctx.id AND s.component = :component AND s.name = :name
+                     WHERE ctx.contextlevel = :level AND c.id <> :siteid AND s.id IS NULL";
+            $params = ['component' => 'block_dixeo_tutor', 'name' => 'enabledmodes', 'level' => CONTEXT_COURSE,
+                'siteid' => SITEID];
+            // Read the ids first: the inserts go to the table the query joins.
+            $contextids = $DB->get_fieldset_sql($sql, $params);
+            foreach (array_chunk($contextids, 500) as $chunk) {
+                $rows = [];
+                foreach ($chunk as $contextid) {
+                    $rows[] = ['contextid' => (int) $contextid, 'component' => 'block_dixeo_tutor', 'name' => 'enabledmodes',
+                        'value' => $site];
+                }
+                $DB->insert_records('local_dixeo_setting', $rows);
+            }
+        }
+
+        upgrade_block_savepoint(true, 2026120900, 'dixeo_tutor');
+    }
+
     return true;
 }
