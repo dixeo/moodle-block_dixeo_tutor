@@ -235,10 +235,12 @@ class block_dixeo_tutor extends block_base {
         );
 
         $coursecontext = \context_course::instance($courseid);
+        // The Settings item opens the course settings modal, for a user who may configure the course.
+        $canconfigure = \local_dixeo\service\settings_access::can_configure_course($coursecontext);
         $templatecontext = [
             'courseid' => $courseid,
             'contextid' => $coursecontext->id,
-            'canupdate' => has_capability('moodle/course:update', $coursecontext),
+            'canupdate' => $canconfigure,
             'canmanagesync' => has_capability('local/dixeo:syncfiles', $coursecontext) ? '1' : '0',
             'coursename' => format_string($this->page->course->fullname, true, ['context' => $coursecontext]),
             'currentcmid' => $currentcmid,
@@ -271,7 +273,9 @@ class block_dixeo_tutor extends block_base {
         if (!(new \local_dixeo\service\consent_service())->gate_required((int) $USER->id, $coursecontext)) {
             $notices = (new \block_dixeo_tutor\service\tutor_notice_service())->take_notices((int) $USER->id, $courseid);
         }
-        $this->page->requires->js_call_amd('local_dixeo/settings_modal', 'init');
+        if ($canconfigure) {
+            $this->page->requires->js_call_amd('local_dixeo/settings_modal', 'init');
+        }
         $this->page->requires->js_call_amd('block_dixeo_tutor/tutor', 'init', [
             $courseid,
             $USER->id,
@@ -444,6 +448,24 @@ class block_dixeo_tutor extends block_base {
         $bi->defaultweight = 5;
         $DB->update_record('block_instances', $bi);
 
+        return true;
+    }
+
+    /**
+     * Turn the tutor off in the course when its block is deleted, so "Tutor on" always means students can use it.
+     *
+     * Never fails: the block is removed whatever happens to the setting.
+     *
+     * @return bool
+     */
+    public function instance_delete(): bool {
+        $parent = \context::instance_by_id((int) $this->instance->parentcontextid, IGNORE_MISSING);
+        $coursecontext = $parent ? $parent->get_course_context(false) : false;
+        if (!$coursecontext || (int) $coursecontext->instanceid === SITEID) {
+            return true;
+        }
+
+        (new \local_dixeo\service\course_blocks_service())->block_removed((int) $coursecontext->instanceid, 'dixeo_tutor');
         return true;
     }
 }
