@@ -100,7 +100,7 @@ class submit_teach_lesson extends external_api {
         // Block plugin classes are not autoloaded in web service requests.
         require_once($CFG->dirroot . '/blocks/moodleblock.class.php');
         require_once($CFG->dirroot . '/blocks/dixeo_tutor/block_dixeo_tutor.php');
-        $excludedmodnames = \block_dixeo_tutor::get_topic_excluded_modnames($context);
+        $excludedmodnames = \block_dixeo_tutor::get_topic_excluded_modnames();
 
         try {
             $service = service_factory::get_teach_lesson_service();

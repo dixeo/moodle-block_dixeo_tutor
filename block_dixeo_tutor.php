@@ -29,21 +29,15 @@
 class block_dixeo_tutor extends block_base {
     /**
      * Returns the list of module types where the tutor should not be displayed.
-     * Reads from plugin settings, falling back to default values.
+     * Reads the site-wide setting, which every course follows.
      *
-     * @param \context|null $context Course context, or null for the Dixeo value.
      * @return array List of module names to exclude.
      */
-    public static function get_excluded_modules(?\context $context = null): array {
-        if ($context === null) {
-            $context = \context_system::instance();
-        }
+    public static function get_excluded_modules(): array {
         $setting = \local_dixeo\external\service_factory::get_settings_config()
-            ->get('block_dixeo_tutor', 'excludedmodules', $context)
+            ->get('block_dixeo_tutor', 'excludedmodules', \context_system::instance())
             ->get_value();
-        if ($setting === '') {
-            return ['quiz', 'simplequiz2'];
-        }
+        // An empty value hides the tutor on no activity type; an unset value is the catalogue default.
         return array_values(array_filter(array_map('trim', explode(',', $setting)), static function (string $part): bool {
             return $part !== '';
         }));
@@ -55,13 +49,12 @@ class block_dixeo_tutor extends block_base {
      * The list is what {@see self::is_quiz_topic_excluded()} refuses, so the generation service
      * applies the same rule as the topic dropdown.
      *
-     * @param \context|null $context Course context, or null for the Dixeo value.
      * @return string[] Module names such as quiz or h5pactivity.
      */
-    public static function get_topic_excluded_modnames(?\context $context = null): array {
+    public static function get_topic_excluded_modnames(): array {
         $excluded = [];
         foreach (array_keys(\core_component::get_plugin_list('mod')) as $modname) {
-            if (self::is_quiz_topic_excluded($modname, $context)) {
+            if (self::is_quiz_topic_excluded($modname)) {
                 $excluded[] = $modname;
             }
         }
@@ -73,10 +66,9 @@ class block_dixeo_tutor extends block_base {
      * Uses the block excludedmodules setting plus hardcoded types and certificate plugins.
      *
      * @param string $modname Activity frankenstyle name (e.g. quiz, h5pactivity).
-     * @param \context|null $context Course context, or null for the Dixeo value.
      * @return bool
      */
-    public static function is_quiz_topic_excluded(string $modname, ?\context $context = null): bool {
+    public static function is_quiz_topic_excluded(string $modname): bool {
         if ($modname === '') {
             return false;
         }
@@ -87,7 +79,7 @@ class block_dixeo_tutor extends block_base {
         if (in_array($modname, ['h5pactivity'], true)) {
             return true;
         }
-        return in_array($modname, self::get_excluded_modules($context), true);
+        return in_array($modname, self::get_excluded_modules(), true);
     }
 
     /**
@@ -130,12 +122,7 @@ class block_dixeo_tutor extends block_base {
         if ($modname === null || $modname === '') {
             return false;
         }
-        $context = null;
-        $courseid = (int) ($page->course->id ?? 0);
-        if ($courseid > SITEID) {
-            $context = \context_course::instance($courseid);
-        }
-        return in_array($modname, self::get_excluded_modules($context), true);
+        return in_array($modname, self::get_excluded_modules(), true);
     }
 
     /**
@@ -267,7 +254,7 @@ class block_dixeo_tutor extends block_base {
             $this->page->requires->css('/mod/simplequiz2/styles.css');
         }
         $displaymode = \local_dixeo\external\service_factory::get_settings_config()
-            ->get('block_dixeo_tutor', 'displaymode', $coursecontext)
+            ->get('block_dixeo_tutor', 'displaymode', \context_system::instance())
             ->get_value();
         if ($displaymode !== 'drawer' && $displaymode !== 'popup') {
             $displaymode = 'popup';
@@ -412,7 +399,7 @@ class block_dixeo_tutor extends block_base {
             if (!$cm->uservisible) {
                 continue;
             }
-            if (self::is_quiz_topic_excluded($cm->modname, \context_course::instance($courseid))) {
+            if (self::is_quiz_topic_excluded($cm->modname)) {
                 continue;
             }
             $sectionnum = (int) $cm->sectionnum;
