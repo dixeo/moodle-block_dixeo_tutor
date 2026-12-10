@@ -28,11 +28,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026120900;
+$plugin->version   = 2026120901;
 $plugin->requires  = 2024100700;
 $plugin->component = 'block_dixeo_tutor';
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = '4.3.3';
 $plugin->dependencies = [
-    'local_dixeo' => 2026112702,
+    'local_dixeo' => 2026120906,
 ];

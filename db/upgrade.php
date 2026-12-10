@@ -183,5 +183,49 @@ function xmldb_block_dixeo_tutor_upgrade($oldversion) {
         upgrade_block_savepoint(true, 2026120900, 'dixeo_tutor');
     }
 
+    if ($oldversion < 2026120901) {
+        // The course Tutor setting follows the Tutor block: on in a course that has the block,
+        // unless the course stores off; off in a course without the block. Safe to rerun.
+        if ($DB->get_manager()->table_exists('local_dixeo_setting')) {
+            $params = ['component' => 'block_dixeo_tutor', 'name' => 'tutor_enabled', 'level' => CONTEXT_COURSE,
+                'siteid' => SITEID, 'blockname' => 'dixeo_tutor'];
+            $hasblock = "EXISTS (SELECT 1 FROM {block_instances} bi
+                                  WHERE bi.parentcontextid = ctx.id AND bi.blockname = :blockname)";
+            $courses = "SELECT ctx.id
+                          FROM {context} ctx
+                          JOIN {course} c ON c.id = ctx.instanceid
+                     LEFT JOIN {local_dixeo_setting} s
+                            ON s.contextid = ctx.id AND s.component = :component AND s.name = :name
+                         WHERE ctx.contextlevel = :level AND c.id <> :siteid";
+
+            // Stored values of courses without the block become off.
+            $DB->execute("UPDATE {local_dixeo_setting}
+                             SET value = '0'
+                           WHERE component = :component AND name = :name
+                                 AND contextid IN (
+                                     SELECT ctx.id
+                                       FROM {context} ctx
+                                       JOIN {course} c ON c.id = ctx.instanceid
+                                      WHERE ctx.contextlevel = :level AND c.id <> :siteid AND NOT $hasblock
+                                 )", $params);
+
+            // Courses without a stored value get one from the presence of the block. Read the ids
+            // first: the inserts go to the table the query joins.
+            foreach (['1' => "s.id IS NULL AND $hasblock", '0' => "s.id IS NULL AND NOT $hasblock"] as $value => $where) {
+                $contextids = $DB->get_fieldset_sql("$courses AND $where", $params);
+                foreach (array_chunk($contextids, 500) as $chunk) {
+                    $rows = [];
+                    foreach ($chunk as $contextid) {
+                        $rows[] = ['contextid' => (int) $contextid, 'component' => 'block_dixeo_tutor',
+                            'name' => 'tutor_enabled', 'value' => (string) $value];
+                    }
+                    $DB->insert_records('local_dixeo_setting', $rows);
+                }
+            }
+        }
+
+        upgrade_block_savepoint(true, 2026120901, 'dixeo_tutor');
+    }
+
     return true;
 }
