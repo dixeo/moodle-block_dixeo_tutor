@@ -25,9 +25,9 @@
 /**
  * Dixeo settings owned by block_dixeo_tutor.
  *
- * Edited in the Dixeo settings modal. A course row in local_dixeo_setting overrides display
- * mode, enabled modes, and excluded modules. tutor_enabled is stored per course and is not
- * rewritten when the new-course default changes.
+ * Display mode and excluded modules are site-wide and shown on the Dixeo site page, with the
+ * new-course defaults. tutor_enabled and enabledmodes are stored per course and edited in the
+ * Tutor tab of the course settings modal; tutor_enabled keeps the course's Tutor block in step.
  *
  * @return array[]
  */
@@ -44,6 +44,11 @@ function block_dixeo_tutor_dixeo_settings(): array {
             'plugingroup' => 'dixeo_tutor',
             'help' => 'tutor_enabled_default_help',
             'sensitive' => false,
+            'sitecard' => 'newcourses',
+            'siteorder' => 30,
+            'siteicon' => 'tutor',
+            'title' => 'settings_tutor_enabled',
+            'description' => 'settings_tutor_enabled_desc',
         ],
         [
             'key' => 'tutor_enabled',
@@ -58,6 +63,10 @@ function block_dixeo_tutor_dixeo_settings(): array {
             'sensitive' => false,
             'retain' => true,
             'retainparent' => 'tutor_enabled_default',
+            'coursetab' => 'tutor',
+            'courseblock' => 'dixeo_tutor',
+            'title' => 'settings_tutor_enabled',
+            'description' => 'settings_tutor_enabled_desc',
         ],
         [
             'key' => 'displaymode',
@@ -71,6 +80,11 @@ function block_dixeo_tutor_dixeo_settings(): array {
             'plugingroup' => 'dixeo_tutor',
             'help' => 'displaymode_help',
             'sensitive' => false,
+            'sitecard' => 'global',
+            'siteorder' => 21,
+            'siteicon' => 'tutor',
+            'title' => 'settings_displaymode',
+            'description' => 'settings_displaymode_desc',
         ],
         [
             'key' => 'enabledmodes_default',
@@ -84,6 +98,11 @@ function block_dixeo_tutor_dixeo_settings(): array {
             'plugingroup' => 'dixeo_tutor',
             'help' => 'enabledmodes_default_help',
             'sensitive' => false,
+            'sitecard' => 'newcourses',
+            'siteorder' => 31,
+            'siteicon' => 'tutor',
+            'title' => 'settings_enabledmodes',
+            'description' => 'settings_enabledmodes_desc',
         ],
         [
             'key' => 'enabledmodes',
@@ -99,6 +118,9 @@ function block_dixeo_tutor_dixeo_settings(): array {
             'sensitive' => false,
             'retain' => true,
             'retainparent' => 'enabledmodes_default',
+            'coursetab' => 'tutor',
+            'title' => 'settings_enabledmodes',
+            'description' => 'settings_enabledmodes_desc',
         ],
         [
             'key' => 'excludedmodules',
@@ -111,6 +133,12 @@ function block_dixeo_tutor_dixeo_settings(): array {
             'plugingroup' => 'dixeo_tutor',
             'help' => 'excludedmodules_help',
             'sensitive' => false,
+            'sitecard' => 'global',
+            'siteorder' => 20,
+            'siteicon' => 'tutor',
+            'control' => 'modules',
+            'title' => 'settings_excludedmodules',
+            'description' => 'settings_excludedmodules_desc',
         ],
     ];
 }
