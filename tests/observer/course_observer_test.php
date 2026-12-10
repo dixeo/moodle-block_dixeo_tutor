@@ -24,7 +24,7 @@ use local_dixeo\external\service_factory;
  * @package    block_dixeo_tutor
  * @copyright  2026 Edunao SAS (contact@edunao.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \block_dixeo_tutor\observer\course_observer
+ * @covers     \local_dixeo\settings\config
  */
 final class course_observer_test extends \advanced_testcase {
     public function test_a_new_course_stores_the_dixeo_default_off(): void {

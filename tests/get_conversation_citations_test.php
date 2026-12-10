@@ -41,6 +41,12 @@ use block_dixeo_tutor\tests\deploys_tutor;
 final class get_conversation_citations_test extends \advanced_testcase {
     use deploys_tutor;
 
+    protected function setUp(): void {
+        parent::setUp();
+        $this->resetAfterTest();
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo();
+    }
+
     protected function tearDown(): void {
         service_factory::reset();
         parent::tearDown();

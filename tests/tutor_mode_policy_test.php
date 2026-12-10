@@ -42,20 +42,20 @@ final class tutor_mode_policy_test extends advanced_testcase {
     protected function setUp(): void {
         parent::setUp();
         $this->resetAfterTest();
-        $this->originalconfig = get_config('block_dixeo_tutor', tutor_mode_policy::CONFIG_ENABLED_MODES);
+        $this->originalconfig = get_config('block_dixeo_tutor', 'enabledmodes_default');
     }
 
     protected function tearDown(): void {
         if ($this->originalconfig === false || $this->originalconfig === null) {
-            unset_config(tutor_mode_policy::CONFIG_ENABLED_MODES, 'block_dixeo_tutor');
+            unset_config('enabledmodes_default', 'block_dixeo_tutor');
         } else {
-            set_config(tutor_mode_policy::CONFIG_ENABLED_MODES, $this->originalconfig, 'block_dixeo_tutor');
+            set_config('enabledmodes_default', $this->originalconfig, 'block_dixeo_tutor');
         }
         parent::tearDown();
     }
 
     public function test_default_optional_modes_include_all(): void {
-        unset_config(tutor_mode_policy::CONFIG_ENABLED_MODES, 'block_dixeo_tutor');
+        unset_config('enabledmodes_default', 'block_dixeo_tutor');
 
         $this->assertSame(
             tutor_mode_policy::optional_modes(),
@@ -64,7 +64,7 @@ final class tutor_mode_policy_test extends advanced_testcase {
     }
 
     public function test_empty_config_returns_no_optional_modes(): void {
-        set_config(tutor_mode_policy::CONFIG_ENABLED_MODES, '', 'block_dixeo_tutor');
+        set_config('enabledmodes_default', '', 'block_dixeo_tutor');
 
         $this->assertSame([], tutor_mode_policy::get_configured_optional_modes());
         $this->assertSame([tutor_message::MODE_NORMAL], tutor_mode_policy::get_available_modes(true));
@@ -72,7 +72,7 @@ final class tutor_mode_policy_test extends advanced_testcase {
     }
 
     public function test_subset_config_is_respected(): void {
-        set_config(tutor_mode_policy::CONFIG_ENABLED_MODES, 'guide,teach', 'block_dixeo_tutor');
+        set_config('enabledmodes_default', 'guide,teach', 'block_dixeo_tutor');
 
         $this->assertSame(
             [tutor_message::MODE_GUIDE, tutor_message::MODE_TEACH],
@@ -83,14 +83,14 @@ final class tutor_mode_policy_test extends advanced_testcase {
     }
 
     public function test_quiz_excluded_when_runtime_unavailable(): void {
-        set_config(tutor_mode_policy::CONFIG_ENABLED_MODES, 'quiz', 'block_dixeo_tutor');
+        set_config('enabledmodes_default', 'quiz', 'block_dixeo_tutor');
 
         $this->assertFalse(tutor_mode_policy::is_mode_available(tutor_message::MODE_QUIZ, false));
         $this->assertFalse(tutor_mode_policy::should_show_mode_selector(false));
     }
 
     public function test_coerce_mode_falls_back_to_normal(): void {
-        set_config(tutor_mode_policy::CONFIG_ENABLED_MODES, 'guide', 'block_dixeo_tutor');
+        set_config('enabledmodes_default', 'guide', 'block_dixeo_tutor');
 
         $this->assertSame(
             tutor_message::MODE_NORMAL,
@@ -129,7 +129,7 @@ final class tutor_mode_policy_test extends advanced_testcase {
     }
 
     public function test_require_mode_available_throws_for_disabled_mode(): void {
-        set_config(tutor_mode_policy::CONFIG_ENABLED_MODES, 'guide', 'block_dixeo_tutor');
+        set_config('enabledmodes_default', 'guide', 'block_dixeo_tutor');
 
         $this->expectException(\invalid_parameter_exception::class);
         tutor_mode_policy::require_mode_available(tutor_message::MODE_QUIZ, true);

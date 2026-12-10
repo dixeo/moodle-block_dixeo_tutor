@@ -60,6 +60,7 @@ final class tutor_access_test extends \advanced_testcase {
     protected function setUp(): void {
         parent::setUp();
         $this->resetAfterTest();
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo();
         $this->getDataGenerator()->get_plugin_generator('local_dixeo')->set_consent_enabled(true);
         set_config('api_key', 'phpunit-api-key', 'local_dixeo');
     }
@@ -378,6 +379,7 @@ final class tutor_access_test extends \advanced_testcase {
      */
     public function test_course_without_the_tutor_block_refuses_until_the_block_is_added(): void {
         $course = $this->getDataGenerator()->create_course();
+        $this->remove_placed_tutor_blocks($course);
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
         (new consent_service())->accept((int) $student->id);
         $context = \context_course::instance((int) $course->id);
@@ -428,6 +430,8 @@ final class tutor_access_test extends \advanced_testcase {
     public function test_a_block_in_another_course_does_not_deploy_the_tutor(): void {
         $course = $this->getDataGenerator()->create_course();
         $other = $this->getDataGenerator()->create_course();
+        $this->remove_placed_tutor_blocks($course);
+        $this->remove_placed_tutor_blocks($other);
         $this->deploy_tutor($other);
 
         $this->assertFalse(tutor_access::is_deployed(\context_course::instance((int) $course->id)));
@@ -439,6 +443,7 @@ final class tutor_access_test extends \advanced_testcase {
      */
     public function test_conversation_can_still_be_deleted_without_the_tutor_block(): void {
         $course = $this->getDataGenerator()->create_course();
+        $this->remove_placed_tutor_blocks($course);
         $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
         $this->assertFalse(tutor_access::is_deployed(\context_course::instance((int) $course->id)));
         $service = $this->createMock(tutor_service::class);
@@ -508,5 +513,19 @@ final class tutor_access_test extends \advanced_testcase {
     private function get_student_roleid(): int {
         global $DB;
         return (int) $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+    }
+
+    /**
+     * Remove the Tutor blocks a new course gets while Dixeo is on, leaving its stored settings as they are.
+     *
+     * @param \stdClass $course
+     */
+    private function remove_placed_tutor_blocks(\stdClass $course): void {
+        global $DB;
+
+        $DB->delete_records('block_instances', [
+            'blockname' => 'dixeo_tutor',
+            'parentcontextid' => \context_course::instance((int) $course->id)->id,
+        ]);
     }
 }

@@ -50,6 +50,7 @@ final class tutor_proactive_context_service_test extends \advanced_testcase {
     public function setUp(): void {
         parent::setUp();
         $this->resetAfterTest(true);
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo();
         block_load_class('dixeo_tutor');
         $this->service = new tutor_proactive_context_service();
         service_factory::reset();

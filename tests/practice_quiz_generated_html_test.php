@@ -45,6 +45,7 @@ final class practice_quiz_generated_html_test extends \advanced_testcase {
     protected function setUp(): void {
         parent::setUp();
         $this->resetAfterTest();
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo();
         set_config('api_key', 'phpunit-api-key', 'local_dixeo');
     }
 

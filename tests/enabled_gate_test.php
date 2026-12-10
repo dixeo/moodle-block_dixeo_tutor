@@ -34,6 +34,17 @@ namespace block_dixeo_tutor;
  * @covers     \block_dixeo_tutor::get_content
  */
 final class enabled_gate_test extends \advanced_testcase {
+    protected function setUp(): void {
+        parent::setUp();
+        $this->resetAfterTest();
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo();
+    }
+
+    protected function tearDown(): void {
+        \local_dixeo\external\service_factory::reset();
+        parent::tearDown();
+    }
+
     /**
      * Course off empties the tutor. Dixeo off does too, even when the course stores On.
      */
@@ -96,6 +107,10 @@ final class enabled_gate_test extends \advanced_testcase {
         $this->assertSame(get_string('disabled_tutor_course', 'block_dixeo_tutor'), $this->editing_text($block));
 
         $config->set('block_dixeo_tutor', 'tutor_enabled', $context, '1');
+        // The settings button needs a configured Dixeo connection.
+        $client = $this->createMock(\local_dixeo\api\client::class);
+        $client->method('is_configured')->willReturn(true);
+        \local_dixeo\external\service_factory::set_test_client($client);
         $this->setAdminUser();
         $block->content = null;
         $teacher = $block->get_content();
@@ -105,8 +120,8 @@ final class enabled_gate_test extends \advanced_testcase {
         $this->setUser($student);
         $block->content = null;
         $studentview = $block->get_content();
-        $this->assertStringContainsString('data-preferencesonly="1"', $studentview->text);
-        $this->assertStringContainsString('data-initial="preferences"', $studentview->text);
+        $this->assertStringContainsString('id="dixeo-tutor"', $studentview->text);
+        $this->assertStringNotContainsString('data-initial="feature:tutor"', $studentview->text);
         $this->assertStringNotContainsString('local_dixeo_get_settings', $studentview->text);
     }
 

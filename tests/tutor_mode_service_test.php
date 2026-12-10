@@ -114,7 +114,13 @@ final class tutor_mode_service_test extends \advanced_testcase {
             tutor_message::MODE_GUIDE,
             $user->id
         );
-        set_config(tutor_mode_policy::CONFIG_ENABLED_MODES, 'quiz,teach', 'block_dixeo_tutor');
+        \local_dixeo\external\service_factory::get_settings_config()->set(
+            'block_dixeo_tutor',
+            tutor_mode_policy::CONFIG_ENABLED_MODES,
+            \context_course::instance($course->id),
+            'quiz,teach',
+            false
+        );
 
         $service = new tutor_mode_service();
         $this->assertSame(tutor_message::MODE_NORMAL, $service->get_mode((int) $user->id, (int) $course->id));
@@ -125,7 +131,13 @@ final class tutor_mode_service_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $user = $this->getDataGenerator()->create_user();
 
-        set_config(tutor_mode_policy::CONFIG_ENABLED_MODES, 'quiz,teach', 'block_dixeo_tutor');
+        \local_dixeo\external\service_factory::get_settings_config()->set(
+            'block_dixeo_tutor',
+            tutor_mode_policy::CONFIG_ENABLED_MODES,
+            \context_course::instance($course->id),
+            'quiz,teach',
+            false
+        );
 
         $service = new tutor_mode_service();
         $this->expectException(\invalid_parameter_exception::class);

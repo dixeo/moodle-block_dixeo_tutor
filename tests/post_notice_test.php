@@ -44,6 +44,7 @@ final class post_notice_test extends \advanced_testcase {
     public function setUp(): void {
         parent::setUp();
         $this->resetAfterTest(true);
+        $this->getDataGenerator()->get_plugin_generator('local_dixeo')->enable_dixeo();
         set_config('api_key', 'phpunit-api-key', 'local_dixeo');
     }
 
