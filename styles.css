@@ -2419,3 +2419,36 @@ body:has(#dixeo-tutor-popup-container).jsenabled .btn-footer-popover {
     margin: 4px 0;
     border-top-color: #eef0f3;
 }
+
+/* Tutor menu in theme_dixeo dark mode. Hover, focus and active keep white text on the theme's blue. */
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list {
+    background-color: var(--dixeo-tutor-footer-background, #1f2126);
+    border-color: var(--dixeo-tutor-border, #373940);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .5);
+}
+
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list .dropdown-item {
+    color: var(--dixeo-tutor-text, #fefefe);
+}
+
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__icon {
+    color: rgb(var(--dixeo-text-subtle, 160, 163, 173));
+}
+
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list .dixeo-tutor-menu__danger,
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list .dixeo-tutor-menu__danger .dixeo-tutor-menu__icon {
+    color: var(--dixeo-notification-color-error, #efb6bc);
+}
+
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list .dropdown-item:hover,
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list .dropdown-item:focus,
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list .dropdown-item:active,
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list .dropdown-item:hover .dixeo-tutor-menu__icon,
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list .dropdown-item:focus .dixeo-tutor-menu__icon,
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list .dropdown-item:active .dixeo-tutor-menu__icon {
+    color: #fff;
+}
+
+body.darkmode #dixeo-tutor .dixeo-tutor-menu__list .dropdown-divider {
+    border-top-color: var(--dixeo-tutor-border, #373940);
+}
